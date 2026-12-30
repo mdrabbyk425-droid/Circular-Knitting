@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circular Knitting Daily Production Report Maker</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+body{
+  min-height:100dvh;padding:18px 14px 30px;
+  background:
+    radial-gradient(circle at 12% 12%,#7ee0ff 0,transparent 38%),
+    radial-gradient(circle at 88% 20%,#ffb3e2 0,transparent 36%),
+    radial-gradient(circle at 80% 88%,#a7ffb0 0,transparent 40%),
+    radial-gradient(circle at 15% 92%,#ffe29a 0,transparent 38%),
+    linear-gradient(160deg,#dff4ff,#e9fff1 55%,#fff3df);
+}
+.appTitle{
+  font-size:25px;line-height:1.25;letter-spacing:.3px;
+  background:linear-gradient(100deg,#06344d 0%,#006ba8 35%,#00a2e8 55%,#06344d 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+.developed{
+  display:inline-block;margin-top:7px;padding:5px 14px;
+  font-size:12.5px;font-weight:bold;letter-spacing:.6px;color:#6b7280;
+  border-radius:999px;border:1px solid rgba(255,255,255,.9);
+  background:linear-gradient(155deg,rgba(255,255,255,.92),rgba(240,240,245,.65));
+  box-shadow:inset 0 2px 3px #fff,0 6px 14px rgba(120,100,40,.22);
+}
+.developed b{
+  background:linear-gradient(100deg,#8a6d1f 0%,#d4af37 22%,#fff3b0 40%,#c0c0c0 58%,#f5f5f5 72%,#b8860b 88%,#8a6d1f 100%);
+  background-size:220% auto;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  animation:shineText 3.2s linear infinite;
+}
+@keyframes shineText{
+  0%{background-position:0% center}
+  100%{background-position:220% center}
+}
+#date{color:#39708f;margin:8px 0 10px;font-size:15px}
+#autoRow{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:14px;min-height:42px;
+}
+#autoTimer{
+  display:inline-block;font-size:14px;font-weight:bold;color:#5c1036;
+  padding:9px 14px;border-radius:24px 24px 24px 8px;
+  background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(255,220,240,.72));
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 3px 4px #fff,0 8px 18px rgba(220,70,150,.24);
+}
+#autoToggle{
+  width:74px;height:36px;flex-shrink:0;border:1px solid rgba(255,255,255,.9);
+  border-radius:999px;padding:4px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(150deg,#8dffb8,#22c55e 55%,#15803d);
+  box-shadow:inset 0 3px 4px rgba(255,255,255,.9),inset 0 -8px 14px rgba(0,80,35,.30),0 10px 20px rgba(34,197,94,.38);
+  transition:.35s;
+}
+#autoToggle.off{
+  background:linear-gradient(150deg,#e5e7eb,#9ca3af 55%,#6b7280);
+  box-shadow:inset 0 3px 4px rgba(255,255,255,.9),inset 0 -8px 14px rgba(0,0,0,.25),0 10px 20px rgba(100,110,120,.35);
+  flex-direction:row-reverse;
+}
+#autoKnob{
+  width:28px;height:28px;flex-shrink:0;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffffff,#dbeafe 65%,#bfdbfe);
+  box-shadow:inset 0 2px 3px #fff,0 4px 10px rgba(0,60,110,.35);
+  transition:.35s;
+}
+#autoToggleText{
+  flex:1;text-align:center;color:#fff;font-size:12px;letter-spacing:1px;
+  text-shadow:0 1px 3px rgba(0,0,0,.35);
+}
+#autoToggle:active{transform:scale(.93)}
+#historyBtn{
+  width:100%;border:0;padding:15px;font-size:17px;font-weight:bold;color:#5c1036;
+  border-radius:28px 28px 28px 9px;margin-bottom:16px;
+  background:linear-gradient(150deg,#ffd6ec,#ff9ec7 55%,#f056a8);
+  box-shadow:inset 0 3px 4px rgba(255,255,255,.9),inset 0 -11px 18px rgba(160,20,90,.28),0 10px 20px rgba(240,86,168,.35);
+}
+#historyBtn:active{transform:scale(.98)}
+#machineBalls{
+  display:flex;flex-wrap:wrap;gap:14px;justify-content:center;
+  padding:18px 12px 14px;margin-bottom:16px;position:relative;
+  background:linear-gradient(155deg,rgba(255,255,255,.82),rgba(205,240,255,.48));
+  border:1px solid rgba(255,255,255,.9);
+  border-radius:32px 32px 32px 10px;backdrop-filter:blur(7px);
+  box-shadow:inset 0 3px 4px #fff,inset 0 -14px 22px rgba(0,110,190,.14),0 12px 24px rgba(0,110,190,.20);
+}
+.ballWrap{display:flex;flex-direction:column;align-items:center;gap:5px}
+.machineBall{
+  width:68px;height:68px;border:1px solid rgba(255,255,255,.85);
+  color:#fff;font-size:23px;font-weight:bold;
+  border-radius:58% 42% 55% 45% / 55% 58% 42% 45%;
+  box-shadow:inset 0 5px 6px rgba(255,255,255,.9),inset 0 -14px 20px rgba(0,0,0,.26),0 10px 20px rgba(0,90,150,.34);
+  transition:.25s;
+}
+.machineBall:active{transform:scale(.9)}
+.machineBall.active{
+  transform:scale(1.14);
+  outline:4px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 5px 6px rgba(255,255,255,.95),inset 0 -14px 20px rgba(0,0,0,.26),0 16px 30px rgba(0,90,150,.48);
+}
+.ballKg{font-size:12px;font-weight:bold;color:#39708f}
+.ballWrap.active .ballKg{color:#c2187a}
+.machine{
+  position:relative;overflow:hidden;padding:17px;margin-bottom:16px;
+  background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(205,240,255,.78));
+  border:1px solid rgba(255,255,255,.85);
+  border-radius:32px 32px 32px 10px;
+  box-shadow:inset 0 3px 4px #fff,0 12px 24px rgba(0,110,190,.18);
+  will-change:transform,opacity;
+  animation:openMachine .55s cubic-bezier(.22,1,.36,1) both;
+}
+.machine.closing{
+  animation:closeMachine .42s cubic-bezier(.55,0,.25,1) both;
+  pointer-events:none;
+}
+@keyframes openMachine{
+  0%{opacity:0;transform:translateY(-26px) scale(.97)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes closeMachine{
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  100%{opacity:0;transform:translateY(-26px) scale(.97)}
+}
+.machine::before{
+  content:"";position:absolute;top:5px;left:20px;width:38%;height:90px;
+  background:radial-gradient(ellipse,rgba(255,255,255,.9),rgba(255,255,255,0) 72%);
+  border-radius:50%;transform:rotate(-9deg);pointer-events:none;
+}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px;position:relative}
+.num{
+  width:54px;height:54px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:20px;font-weight:bold;
+  border-radius:58% 42% 55% 45% / 55% 58% 42% 45%;
+  box-shadow:inset 0 4px 5px rgba(255,255,255,.9),inset 0 -12px 18px rgba(0,0,0,.25),0 9px 18px rgba(0,90,150,.35);
+}
+.top h2{font-size:20px;color:#06344d}
+.top p{font-size:13px;color:#39708f}
+.topText{flex:1;min-width:0}
+.iconBtn{
+  width:42px;height:42px;flex-shrink:0;border:0;font-size:17px;
+  border-radius:58% 42% 55% 45% / 55% 58% 42% 45%;
+  box-shadow:inset 0 2px 3px #fff,inset 0 -7px 12px rgba(0,0,0,.18),0 5px 10px rgba(0,90,150,.28);
+}
+.iconBtn:active{transform:scale(.9)}
+.editBtn{background:linear-gradient(150deg,#fff3c4,#ffd166)}
+.delBtn{background:linear-gradient(150deg,#ffd6e7,#ff9ec7)}
+.smallEdit{
+  width:42px;height:42px;flex-shrink:0;border:0;font-size:16px;
+  border-radius:58% 42% 55% 45% / 55% 58% 42% 45%;
+  background:linear-gradient(150deg,#fff3c4,#ffd166);
+  box-shadow:inset 0 2px 3px #fff,inset 0 -7px 12px rgba(160,100,0,.25),0 5px 10px rgba(200,140,0,.30);
+}
+.smallEdit:active{transform:scale(.9)}
+.row{display:flex;align-items:center;gap:8px;margin-bottom:10px;position:relative}
+.row label{width:84px;font-size:16px;color:#06344d;font-weight:bold}
+.row label small{display:block;font-size:12px;color:#c2187a;font-weight:bold;margin-top:2px}
+.valueBox{
+  flex:1;min-width:0;font-size:19px;font-weight:bold;color:#06344d;text-align:center;
+  padding:13px 8px;border-radius:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(225,246,255,.62));
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 3px 5px #fff,inset 0 -9px 16px rgba(0,120,190,.12),0 6px 14px rgba(0,90,150,.13);
+  user-select:none;
+}
+.valueBox.empty{color:#9db8c6}
+.row span{width:32px;color:#39708f;font-size:15px}
+.target .valueBox{background:linear-gradient(160deg,#fff8d6,#ffe89a)}
+.counterBox,.yarnBox{
+  display:flex;align-items:center;gap:7px;position:relative;padding:12px;margin-bottom:12px;border-radius:24px;
+  border:1px solid rgba(255,255,255,.9);
+}
+.counterBox{
+  background:linear-gradient(155deg,rgba(255,255,255,.9),rgba(255,220,240,.6));
+  box-shadow:inset 0 3px 4px #fff,inset 0 -10px 18px rgba(200,40,120,.14);
+}
+.yarnBox{
+  background:linear-gradient(155deg,rgba(255,255,255,.9),rgba(190,255,205,.6));
+  box-shadow:inset 0 3px 4px #fff,inset 0 -10px 18px rgba(20,140,60,.14);
+}
+.counterBox .valueBox,.yarnBox .valueBox{
+  font-size:17px;padding:12px 4px;border-radius:20px;
+  background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(255,255,255,.68));
+}
+.counterBox .valueBox{color:#5c1036}
+.yarnBox .valueBox{color:#14532d}
+.counterBox .valueBox.empty{color:#c49ab2;font-size:15px}
+.yarnBox .valueBox.empty{color:#7ba889;font-size:15px}
+.counterBox span,.yarnBox span{font-size:14px;font-weight:bold;white-space:nowrap}
+.counterBox span{color:#5c1036}
+.yarnBox span{color:#14532d}
+.addRollWrap{display:flex;justify-content:center;gap:18px;margin:2px 0 4px;position:relative}
+.addRollBtn,.removeRollBtn{
+  width:56px;height:56px;border:1px solid rgba(255,255,255,.85);
+  color:#fff;font-size:32px;font-weight:bold;line-height:1;
+  border-radius:58% 42% 55% 45% / 55% 58% 42% 45%;
+}
+.addRollBtn{
+  background:linear-gradient(150deg,#7ee0ff,#00a2e8 52%,#006ba8);
+  box-shadow:inset 0 4px 5px rgba(255,255,255,.9),inset 0 -12px 18px rgba(0,50,100,.36),0 10px 22px rgba(0,110,180,.42);
+}
+.removeRollBtn{
+  background:linear-gradient(150deg,#ff9ed2,#f056a8 52%,#c2187a);
+  box-shadow:inset 0 4px 5px rgba(255,255,255,.9),inset 0 -12px 18px rgba(120,0,70,.36),0 10px 22px rgba(220,70,150,.42);
+}
+.addRollBtn:active,.removeRollBtn:active{transform:scale(.9)}
+.result{
+  margin-top:14px;padding:14px;border-radius:24px;position:relative;
+  background:linear-gradient(155deg,rgba(255,255,255,.9),rgba(190,255,205,.55));
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 3px 4px #fff,inset 0 -10px 18px rgba(20,140,60,.16);
+}
+.result p{font-size:16px;color:#234d38;margin-bottom:5px}
+.result b{font-size:19px}
+.remain{font-size:21px !important;font-weight:bold;color:#b45309 !important}
+.counterRemain{font-size:21px !important;font-weight:bold;color:#c2187a !important}
+.rollRemain{font-size:19px !important;font-weight:bold;color:#006ba8 !important}
+.doneText{color:#15803d !important}
+.barBg{height:14px;border-radius:20px;background:rgba(0,80,130,.14);overflow:hidden;margin-top:10px}
+.bar{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#35c4ff,#2ed573);transition:.4s}
+.bigBtn{
+  width:100%;border:0;padding:16px;font-size:17px;font-weight:bold;color:#fff;
+  border-radius:28px 28px 28px 9px;margin-bottom:12px;
+  box-shadow:inset 0 3px 4px rgba(255,255,255,.85),inset 0 -11px 18px rgba(0,0,0,.22),0 10px 20px rgba(0,90,150,.30);
+}
+#addMachine{background:linear-gradient(150deg,#7ee0ff,#00a2e8 55%,#006ba8)}
+#printBtn{background:linear-gradient(150deg,#c4b5fd,#8b5cf6 55%,#6d28d9)}
+#reset{background:linear-gradient(150deg,#ff9e9e,#ef4444 55%,#b91c1c)}
+.bigBtn:active{transform:scale(.98)}
+#saveBtn{
+  position:fixed;right:14px;bottom:96px;z-index:50;width:66px;height:66px;
+  border:1px solid rgba(255,255,255,.8);color:#fff;font-size:13px;font-weight:bold;line-height:1.25;
+  border-radius:58% 42% 55% 45% / 55% 58% 42% 45%;
+  background:linear-gradient(150deg,#8dffb8,#22c55e 52%,#15803d);
+  box-shadow:inset 0 4px 5px rgba(255,255,255,.9),inset 0 -13px 20px rgba(0,80,35,.36),0 14px 28px rgba(34,197,94,.45);
+  animation:floaty 2.6s ease-in-out infinite;
+}
+#saveBtn span{display:block;font-size:24px}
+#saveBtn:active{transform:scale(.9)}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#toast{
+  position:fixed;left:50%;bottom:34px;z-index:300;transform:translate(-50%,90px);
+  padding:14px 24px;font-size:16px;font-weight:bold;color:#063d1e;
+  background:linear-gradient(155deg,rgba(255,255,255,.95),rgba(190,255,205,.82));
+  border:1px solid rgba(255,255,255,.95);border-radius:28px 28px 28px 9px;
+  backdrop-filter:blur(8px);box-shadow:inset 0 3px 4px #fff,0 16px 32px rgba(20,140,60,.35);
+  transition:.38s cubic-bezier(.2,1.5,.35,1);white-space:nowrap;
+}
+#toast.show{transform:translate(-50%,0)}
+#overlay,#printOverlay,#historyOverlay{
+  position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;padding:20px;
+  background:rgba(10,45,70,.42);
+  backdrop-filter:blur(10px) saturate(1.5);
+  -webkit-backdrop-filter:blur(10px) saturate(1.5);
+}
+#overlay{z-index:200}
+#overlay.show,#printOverlay.show,#historyOverlay.show{display:flex}
+#popup{
+  width:100%;max-width:360px;position:relative;overflow:hidden;padding:26px 22px 20px;text-align:center;
+  background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(215,244,255,.82) 42%,rgba(165,225,255,.72));
+  border:1px solid rgba(255,255,255,.95);border-radius:40px 40px 40px 14px;backdrop-filter:blur(10px);
+  box-shadow:inset 0 4px 5px #fff,inset 0 -18px 28px rgba(0,110,190,.20),0 26px 50px rgba(0,60,110,.38);
+  animation:popIn .38s cubic-bezier(.2,1.7,.35,1);
+}
+@keyframes popIn{
+  0%{transform:scale(.55) translateY(36px);opacity:0}
+  60%{transform:scale(1.05) translateY(-4px);opacity:1}
+  100%{transform:scale(1) translateY(0)}
+}
+#popupIcon{
+  width:68px;height:68px;margin:0 auto 14px;position:relative;
+  display:flex;align-items:center;justify-content:center;font-size:32px;
+  border-radius:58% 42% 55% 45% / 55% 58% 42% 45%;
+  background:linear-gradient(150deg,#7ee0ff,#00a2e8 52%,#006ba8);
+  box-shadow:inset 0 4px 5px rgba(255,255,255,.9),inset 0 -13px 20px rgba(0,50,100,.36),0 12px 24px rgba(0,110,180,.42);
+}
+#popupTitle{font-size:22px;color:#06344d;margin-bottom:8px;position:relative}
+#popupMsg{font-size:16px;line-height:1.55;color:#2c5a75;margin-bottom:16px;position:relative;white-space:pre-line;word-break:break-all}
+.popupLabel{display:none;text-align:left;font-size:15px;font-weight:bold;color:#06344d;margin:0 4px 6px;position:relative}
+.popupInput{
+  display:none;width:100%;border:1px solid rgba(255,255,255,.95);outline:0;
+  font-size:24px;font-weight:bold;color:#06344d;text-align:center;
+  padding:14px 12px;border-radius:26px;margin-bottom:14px;position:relative;
+  background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(225,246,255,.8));
+  box-shadow:inset 0 3px 5px #fff,inset 0 -10px 18px rgba(0,120,190,.15),0 8px 18px rgba(0,90,150,.16);
+}
+#popupBtns{display:flex;gap:12px;position:relative;margin-top:4px}
+#popupBtns button{
+  flex:1;border:0;padding:16px 8px;font-size:17px;font-weight:bold;border-radius:26px 26px 26px 9px;
+  box-shadow:inset 0 3px 4px rgba(255,255,255,.9),inset 0 -11px 18px rgba(0,0,0,.20),0 10px 20px rgba(0,90,150,.28);
+}
+#popupBtns button:active{transform:scale(.95)}
+#btnCancel{color:#33566b;background:linear-gradient(150deg,#ffffff,#d7ecf7)}
+#btnConfirm{color:#fff;background:linear-gradient(150deg,#7ee0ff,#00a2e8 52%,#006ba8)}
+#btnConfirm.danger{background:linear-gradient(150deg,#ff9e9e,#ef4444 55%,#b91c1c)}
+#printPopup,#historyPopup{
+  width:100%;max-width:380px;max-height:92dvh;overflow-y:auto;position:relative;
+  padding:24px 20px 20px;
+  background:
+    radial-gradient(circle at 15% 0%,rgba(196,181,253,.55),transparent 42%),
+    radial-gradient(circle at 90% 12%,rgba(255,179,226,.45),transparent 40%),
+    linear-gradient(160deg,rgba(255,255,255,.96),rgba(237,233,255,.88) 55%,rgba(219,234,255,.85));
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:42px 42px 42px 14px;backdrop-filter:blur(12px);
+  box-shadow:inset 0 4px 5px #fff,inset 0 -20px 30px rgba(109,40,217,.18),0 30px 60px rgba(60,20,120,.42);
+  animation:printIn .45s cubic-bezier(.2,1.7,.35,1);
+}
+@keyframes printIn{
+  0%{transform:scale(.6) translateY(70px) rotate(-2deg);opacity:0}
+  60%{transform:scale(1.04) translateY(-6px) rotate(.6deg);opacity:1}
+  100%{transform:scale(1) translateY(0) rotate(0)}
+}
+.printHead{text-align:center;position:relative;margin-bottom:16px}
+#printIcon,#historyIcon{
+  width:76px;height:76px;margin:0 auto 12px;
+  display:flex;align-items:center;justify-content:center;font-size:37px;
+  border-radius:58% 42% 55% 45% / 55% 58% 42% 45%;
+  background:linear-gradient(150deg,#ddd6fe,#8b5cf6 52%,#6d28d9);
+  box-shadow:inset 0 4px 5px rgba(255,255,255,.95),inset 0 -14px 22px rgba(60,10,140,.38),0 14px 28px rgba(124,58,237,.45);
+  animation:floaty 2.6s ease-in-out infinite;
+}
+.printHead h2{font-size:24px;color:#2e1065}
+#receipt,#historyReceipt{
+  position:relative;padding:18px 16px 22px;margin-bottom:16px;
+  background:linear-gradient(180deg,#ffffff,#fffdf4);
+  border-radius:6px 6px 0 0;
+  box-shadow:0 14px 28px rgba(80,50,140,.20),inset 0 2px 3px #fff;
+  font-family:monospace;
+}
+#receipt::after,#historyReceipt::after{
+  content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;
+  background:
+    linear-gradient(45deg,transparent 33.333%,#fffdf4 33.333%,#fffdf4 66.667%,transparent 66.667%),
+    linear-gradient(-45deg,transparent 33.333%,#fffdf4 33.333%,#fffdf4 66.667%,transparent 66.667%);
+  background-size:14px 28px;background-position:0 -14px;
+}
+#receipt h3,#historyReceipt h3{text-align:center;font-size:17px;color:#222;letter-spacing:.5px}
+.rDate{text-align:center;font-size:13px;color:#666;margin:5px 0 12px}
+.rLine{border-top:2px dashed #bbb;margin:12px 0}
+.rMachine{font-size:16px;font-weight:bold;color:#111;margin-bottom:6px}
+.rRow{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#333;padding:2px 0}
+.rRow b{color:#111}
+.rRemain{color:#b45309;font-weight:bold}
+.rCounter{color:#c2187a;font-weight:bold}
+.rDone{color:#15803d;font-weight:bold}
+.rTotal{font-size:16px;font-weight:bold;color:#111}
+.stackBtns{display:flex;flex-direction:column;gap:10px;position:relative}
+.stackBtns button{
+  width:100%;border:0;padding:16px 8px;font-size:17px;font-weight:bold;border-radius:26px 26px 26px 9px;
+  box-shadow:inset 0 3px 4px rgba(255,255,255,.9),inset 0 -11px 18px rgba(0,0,0,.20),0 12px 24px rgba(80,40,160,.30);
+}
+.stackBtns button:active{transform:scale(.96)}
+.photoBtn{color:#fff;background:linear-gradient(150deg,#8dffb8,#22c55e 52%,#15803d)}
+.confirmBtn{color:#fff;background:linear-gradient(150deg,#c4b5fd,#8b5cf6 52%,#6d28d9)}
+.cancelBtn{color:#4c3a75;background:linear-gradient(150deg,#ffffff,#e9e4ff)}
+.backupBtn{color:#fff;background:linear-gradient(150deg,#ffd28d,#f59e0b 52%,#b45309)}
+.restoreBtn{color:#fff;background:linear-gradient(150deg,#7ee0ff,#00a2e8 52%,#006ba8)}
+.historyItem{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:14px 15px;margin-bottom:10px;border:1px solid rgba(255,255,255,.9);
+  border-radius:24px 24px 24px 8px;position:relative;
+  background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(255,220,240,.65));
+  box-shadow:inset 0 3px 4px #fff,0 8px 18px rgba(200,40,120,.18);
+}
+.historyItem:active{transform:scale(.98)}
+.historyItem .hIcon{font-size:26px}
+.historyItem .hText{flex:1;min-width:0}
+.historyItem .hText b{display:block;font-size:16px;color:#5c1036}
+.historyItem .hText span{font-size:13px;color:#8a5a75}
+.historyItem .hDel{
+  width:38px;height:38px;flex-shrink:0;border:0;font-size:15px;
+  border-radius:58% 42% 55% 45% / 55% 58% 42% 45%;
+  background:linear-gradient(150deg,#ffd6e7,#ff9ec7);
+  box-shadow:inset 0 2px 3px #fff,0 5px 10px rgba(220,70,150,.30);
+}
+#historyEmpty{text-align:center;color:#6d5a9e;font-size:16px;line-height:1.7;padding:24px 8px}
+#historyBack,#historyPhoto{display:none}
+#summaryBox{
+  position:relative;padding:16px;margin-bottom:14px;border-radius:26px 26px 26px 9px;
+  background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(190,255,205,.62));
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 3px 4px #fff,0 10px 22px rgba(20,140,60,.20);
+}
+#summaryBox h3{font-size:17px;color:#14532d;margin-bottom:10px;text-align:center}
+.sumRow{display:flex;gap:10px}
+.sumCard{
+  flex:1;text-align:center;padding:12px 6px;border-radius:20px;
+  background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(225,246,255,.72));
+  box-shadow:inset 0 3px 4px #fff,0 6px 14px rgba(0,90,150,.14);
+}
+.sumCard span{display:block;font-size:13px;color:#39708f;font-weight:bold}
+.sumCard b{display:block;font-size:21px;color:#06344d;margin-top:3px}
+#graphBox{
+  position:relative;padding:16px 14px 10px;margin-bottom:14px;border-radius:26px 26px 26px 9px;
+  background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(215,244,255,.66));
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 3px 4px #fff,0 10px 22px rgba(0,110,190,.18);
+}
+#graphBox h3{font-size:17px;color:#06344d;margin-bottom:12px;text-align:center}
+#graph{display:flex;align-items:flex-end;gap:6px;height:130px}
+.gCol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.gVal{font-size:11px;font-weight:bold;color:#006ba8;margin-bottom:4px}
+.gBar{
+  width:100%;max-width:34px;min-height:5px;border-radius:12px 12px 5px 5px;
+  background:linear-gradient(180deg,#7ee0ff,#00a2e8 55%,#22c55e);
+  box-shadow:inset 0 3px 4px rgba(255,255,255,.85),0 6px 12px rgba(0,110,180,.30);
+  transition:height .5s;
+}
+.gDay{font-size:11px;color:#39708f;font-weight:bold;margin-top:6px}
+#searchBox{
+  position:relative;padding:14px;margin-bottom:14px;border-radius:26px 26px 26px 9px;
+  background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(255,232,190,.66));
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 3px 4px #fff,0 10px 22px rgba(180,120,0,.18);
+}
+#searchBox label{display:block;font-size:15px;font-weight:bold;color:#7c4a03;margin-bottom:8px}
+#searchDate{
+  width:100%;border:1px solid rgba(255,255,255,.95);outline:0;
+  font-size:18px;font-weight:bold;color:#06344d;text-align:center;
+  padding:13px;border-radius:22px;
+  background:linear-gradient(160deg,#ffffff,#fff8e6);
+  box-shadow:inset 0 3px 5px #fff,0 6px 14px rgba(180,120,0,.16);
+}
+#clearSearch{
+  width:100%;border:0;margin-top:10px;padding:12px;font-size:15px;font-weight:bold;
+  color:#7c4a03;border-radius:22px 22px 22px 8px;
+  background:linear-gradient(150deg,#ffffff,#ffe9bd);
+  box-shadow:inset 0 3px 4px #fff,0 8px 16px rgba(180,120,0,.22);
+}
+#clearSearch:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+
+<h1 class="appTitle">Circular Knitting<br>Daily Production Report Maker</h1>
+<p class="developed">Developed by: <b>Md Rabby K.</b></p>
+<p id="date"></p>
+<div id="autoRow">
+  <p id="autoTimer">⏰ অটো ডাউনলোড হিসাব হইতেছে...</p>
+  <button id="autoToggle"><span id="autoKnob"></span><b id="autoToggleText">ON</b></button>
+</div>
+<button id="historyBtn">📂 পুরানো হিসাব দেখুন</button>
+<div id="machineBalls"></div>
+<div id="app"></div>
+<button id="addMachine" class="bigBtn">➕ নতুন মেশিন যোগ করুন</button>
+<button id="printBtn" class="bigBtn">🖨️ প্রিন্ট / হিসাব জমা করুন</button>
+<button id="reset" class="bigBtn">🔄 নতুন দিনের হিসাব শুরু</button>
+
+<button id="saveBtn"><span>💾</span>সেভ</button>
+<div id="toast">✅ হিসাব সেভ হইছে</div>
+
+<div id="overlay">
+  <div id="popup">
+    <div id="popupIcon">💧</div>
+    <h2 id="popupTitle"></h2>
+    <p id="popupMsg"></p>
+    <div class="popupLabel" id="label1"></div>
+    <input class="popupInput" id="popupInput" type="text" inputmode="decimal">
+    <div class="popupLabel" id="label2"></div>
+    <input class="popupInput" id="popupInput2" type="text">
+    <div id="popupBtns">
+      <button id="btnCancel">❌ No</button>
+      <button id="btnConfirm">✅ Yes</button>
+    </div>
+  </div>
+</div>
+
+<div id="printOverlay">
+  <div id="printPopup">
+    <div class="printHead">
+      <div id="printIcon">🖨️</div>
+      <h2>প্রিন্ট প্রিভিউ</h2>
+    </div>
+    <div id="receipt"></div>
+    <div class="stackBtns">
+      <button id="printPhoto" class="photoBtn">📸 ছবি সেভ / শেয়ার</button>
+      <button id="printConfirm" class="confirmBtn">🖨️ হিসাব জমা করুন</button>
+      <button id="printCancel" class="cancelBtn">❌ ক্যানসেল</button>
+    </div>
+  </div>
+</div>
+
+<div id="historyOverlay">
+  <div id="historyPopup">
+    <div class="printHead">
+      <div id="historyIcon">📂</div>
+      <h2>পুরানো হিসাব</h2>
+    </div>
+
+    <div id="historyTop">
+      <div id="summaryBox">
+        <h3>📊 মোট হিসাব</h3>
+        <div class="sumRow">
+          <div class="sumCard"><span>এই সপ্তাহে</span><b id="weekTotal">0 কেজি</b></div>
+          <div class="sumCard"><span>এই মাসে</span><b id="monthTotal">0 কেজি</b></div>
+        </div>
+      </div>
+
+      <div id="graphBox">
+        <h3>📈 শেষ ৭ দিনের গ্রাফ</h3>
+        <div id="graph"></div>
+      </div>
+
+      <div id="searchBox">
+        <label>🔍 তারিখ দিয়া খুঁজুন</label>
+        <input type="date" id="searchDate">
+        <button id="clearSearch">✖️ সব হিসাব দেখান</button>
+      </div>
+    </div>
+
+    <div id="historyList"></div>
+    <div id="historyReceipt" style="display:none"></div>
+    <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
+    <div class="stackBtns">
+      <button id="historyPhoto" class="photoBtn">📸 ছবি সেভ / শেয়ার</button>
+      <button id="backupBtn" class="backupBtn">⬇️ ব্যাকআপ ডাউনলোড</button>
+      <button id="restoreBtn" class="restoreBtn">⬆️ ব্যাকআপ ফিরা আনুন</button>
+      <button id="historyBack" class="confirmBtn">⬅️ ফিরা যান</button>
+      <button id="historyClose" class="cancelBtn">❌ বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const app=document.getElementById('app');
+const ballsBox=document.getElementById('machineBalls');
+let selectedMachine=-1;
+const colors=[
+  'linear-gradient(150deg,#7ee0ff,#00a2e8 50%,#006ba8)',
+  'linear-gradient(150deg,#ff9ed2,#f056a8 50%,#c2187a)',
+  'linear-gradient(150deg,#8dffb8,#22c55e 50%,#15803d)',
+  'linear-gradient(150deg,#ffd28d,#f59e0b 50%,#b45309)',
+  'linear-gradient(150deg,#c4b5fd,#8b5cf6 50%,#6d28d9)'
+];
+
+function esc(v){
+  return String(v===null||v===undefined?'':v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function newMachine(no){
+  return {no:no,target:'',rolls:['','','',''],rollTimes:['','','',''],
+    counter:'',counterKg:'',yarnCount:'',yarnColor:''};
+}
+function fixMachine(item){
+  if(!item||typeof item!=='object')item=newMachine('');
+  if(!Array.isArray(item.rolls)||item.rolls.length===0)item.rolls=['','','',''];
+  if(!Array.isArray(item.rollTimes))item.rollTimes=item.rolls.map(()=>'');
+  while(item.rollTimes.length<item.rolls.length)item.rollTimes.push('');
+  if(item.target===undefined)item.target='';
+  if(item.counter===undefined)item.counter='';
+  if(item.counterKg===undefined)item.counterKg='';
+  if(item.yarnCount===undefined)item.yarnCount='';
+  if(item.yarnColor===undefined)item.yarnColor='';
+  return item;
+}
+
+/* সুপার সেভ: একই হিসাব ৩ জায়গায় */
+function idbOpen(){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(new Error('no idb'));return;}
+    const req=indexedDB.open('knittingSuperSave',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('store');
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function idbSave(key,pack){
+  try{
+    const db=await idbOpen();
+    db.transaction('store','readwrite').objectStore('store').put(pack,key);
+  }catch(e){}
+}
+async function idbLoad(key){
+  try{
+    const db=await idbOpen();
+    return await new Promise(resolve=>{
+      const req=db.transaction('store').objectStore('store').get(key);
+      req.onsuccess=()=>resolve(req.result||null);
+      req.onerror=()=>resolve(null);
+    });
+  }catch(e){return null;}
+}
+function superSave(key,value){
+  const text=JSON.stringify(value);
+  const pack=JSON.stringify({ts:Date.now(),text:text});
+  try{localStorage.setItem(key,text);}catch(e){}
+  try{localStorage.setItem(key+'_copy1',pack);}catch(e){}
+  try{localStorage.setItem(key+'_copy2',pack);}catch(e){}
+  idbSave(key,pack);
+}
+function safeLoad(key){
+  try{
+    const raw=localStorage.getItem(key);
+    if(raw)return JSON.parse(raw);
+  }catch(e){}
+  for(const suffix of ['_copy1','_copy2']){
+    try{
+      const pack=JSON.parse(localStorage.getItem(key+suffix)||'null');
+      if(pack&&pack.text)return JSON.parse(pack.text);
+    }catch(e){}
+  }
+  return null;
+}
+
+let data=safeLoad('knitting3');
+if(!Array.isArray(data)||data.length===0)data=[newMachine(22),newMachine(69),newMachine(23)];
+data=data.map(fixMachine);
+
+let history=safeLoad('knittingHistory');
+if(!Array.isArray(history))history=[];
+history=history.filter(h=>h&&Array.isArray(h.machines));
+history.forEach(h=>h.machines=h.machines.map(fixMachine));
+
+function save(){superSave('knitting3',data);}
+function saveHistory(){superSave('knittingHistory',history);}
+
+const days=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+function dateText(){
+  const d=new Date();
+  return days[d.getDay()]+', '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+}
+function timeText(){
+  const d=new Date();
+  let h=d.getHours();
+  const ampm=h>=12?'PM':'AM';
+  h=h%12;if(h===0)h=12;
+  return h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ampm;
+}
+document.getElementById('date').textContent=dateText();
+
+function num(v){const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n;}
+function fmt(n){return Math.round(n*100)/100;}
+function showVal(v,placeholder){
+  return v===''||v===null||v===undefined
+    ? '<div class="valueBox empty">'+esc(placeholder)+'</div>'
+    : '<div class="valueBox">'+esc(v)+'</div>';
+}
+
+let toastTimer;
+function showToast(msg){
+  const toast=document.getElementById('toast');
+  toast.textContent=msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toast.classList.remove('show'),2400);
+}
+document.getElementById('saveBtn').onclick=()=>{
+  save();saveHistory();showToast('🛡️ সুপার সেভ হইছে');
+};
+
+function popup(o){
+  return new Promise(resolve=>{
+    const overlay=document.getElementById('overlay');
+    const input=document.getElementById('popupInput');
+    const input2=document.getElementById('popupInput2');
+    const label1=document.getElementById('label1');
+    const label2=document.getElementById('label2');
+    const confirmBtn=document.getElementById('btnConfirm');
+    const cancelBtn=document.getElementById('btnCancel');
+
+    document.getElementById('popupIcon').textContent=o.icon||'💧';
+    document.getElementById('popupTitle').textContent=o.title||'';
+    document.getElementById('popupMsg').textContent=o.msg||'';
+    confirmBtn.textContent=o.confirmText||'✅ Yes';
+    cancelBtn.textContent=o.cancelText||'❌ No';
+    confirmBtn.className=o.danger?'danger':'';
+
+    input.style.display=o.input?'block':'none';
+    label1.style.display=o.label1?'block':'none';
+    label1.textContent=o.label1||'';
+    input.value=o.value===undefined?'':o.value;
+    input.placeholder=o.placeholder||'';
+    input.inputMode=o.textInput?'text':'decimal';
+
+    input2.style.display=o.input2?'block':'none';
+    label2.style.display=o.label2?'block':'none';
+    label2.textContent=o.label2||'';
+    input2.value=o.value2===undefined?'':o.value2;
+    input2.placeholder=o.placeholder2||'';
+    input2.inputMode=o.textInput2?'text':'decimal';
+
+    overlay.classList.add('show');
+    if(o.input)setTimeout(()=>{input.focus();input.select();},350);
+
+    function close(result){
+      overlay.classList.remove('show');
+      confirmBtn.onclick=null;
+      cancelBtn.onclick=null;
+      overlay.onclick=null;
+      input.onkeydown=null;
+      input2.onkeydown=null;
+      resolve(result);
+    }
+    confirmBtn.onclick=()=>{
+      if(o.input2)close({v1:input.value.trim(),v2:input2.value.trim()});
+      else close(o.input?input.value.trim():true);
+    };
+    cancelBtn.onclick=()=>close(o.input?null:false);
+    overlay.onclick=e=>{
+      if(e.target===overlay)close(o.input?null:false);
+    };
+    input.onkeydown=e=>{if(e.key==='Enter')confirmBtn.onclick();};
+    input2.onkeydown=e=>{if(e.key==='Enter')confirmBtn.onclick();};
+  });
+}
+
+function buildBalls(){
+  ballsBox.innerHTML='';
+  data.forEach((item,i)=>{
+    fixMachine(item);
+    const total=item.rolls.reduce((sum,r)=>sum+num(r),0);
+    const wrap=document.createElement('div');
+    wrap.className='ballWrap'+(i===selectedMachine?' active':'');
+    const ball=document.createElement('button');
+    ball.className='machineBall'+(i===selectedMachine?' active':'');
+    ball.style.background=colors[i%colors.length];
+    ball.textContent=item.no;
+    ball.onclick=()=>{
+      if(selectedMachine===i){
+        const card=app.children[0];
+        if(card&&!card.classList.contains('closing')){
+          card.classList.add('closing');
+          setTimeout(()=>{
+            selectedMachine=-1;
+            build();
+          },420);
+        }
+        return;
+      }
+      selectedMachine=i;
+      build();
+    };
+    const kg=document.createElement('div');
+    kg.className='ballKg';
+    kg.textContent=fmt(total)+' কেজি';
+    wrap.appendChild(ball);
+    wrap.appendChild(kg);
+    ballsBox.appendChild(wrap);
+  });
+}
+
+function build(){
+  if(selectedMachine>=data.length)selectedMachine=-1;
+  buildBalls();
+  app.innerHTML='';
+  if(data.length===0||selectedMachine<0)return;
+
+  const mi=selectedMachine;
+  const item=data[mi];
+  fixMachine(item);
+  const div=document.createElement('div');
+  div.className='machine';
+  div.innerHTML=
+    '<div class="top">'+
+      '<div class="num" style="background:'+colors[mi%colors.length]+'">'+esc(item.no)+'</div>'+
+      '<div class="topText"><h2>'+esc(item.no)+' নং মেশিন</h2><p class="rollCount"></p></div>'+
+      '<button class="iconBtn editBtn">✏️</button>'+
+      '<button class="iconBtn delBtn">🗑️</button>'+
+    '</div>'+
+    '<div class="row target"><label>🎯 টার্গেট</label>'+
+    showVal(item.target,'0')+'<span>কেজি</span>'+
+    '<button class="smallEdit targetEdit">✏️</button></div>'+
+    '<div class="yarnBox">'+
+      showVal(item.yarnCount,'কাউন্ট')+'<span>কাউন্ট</span>'+
+      showVal(item.yarnColor,'কালার')+'<span>কালার</span>'+
+      '<button class="smallEdit yarnEdit">✏️</button>'+
+    '</div>'+
+    '<div class="counterBox">'+
+      showVal(item.counter,'কাউন্টার')+'<span>কাউন্টারে</span>'+
+      showVal(item.counterKg,'কেজি')+'<span>কেজি</span>'+
+      '<button class="smallEdit counterEdit">✏️</button>'+
+    '</div>'+
+    item.rolls.map((r,i)=>
+      '<div class="row"><label>'+(i+1)+' নং রুল'+
+      (item.rollTimes[i]?'<small>🕐 '+esc(item.rollTimes[i])+'</small>':'')+
+      '</label>'+
+      showVal(r,'0')+'<span>কেজি</span>'+
+      '<button class="smallEdit rollEdit" data-i="'+i+'">✏️</button></div>'
+    ).join('')+
+    '<div class="addRollWrap">'+
+      '<button class="removeRollBtn">−</button>'+
+      '<button class="addRollBtn">+</button>'+
+    '</div>'+
+    '<div class="result"><p class="totalText"></p><div class="remainBox"></div>'+
+    '<div class="barBg"><div class="bar"></div></div></div>';
+
+  div.querySelector('.addRollBtn').onclick=()=>{
+    data[mi].rolls.push('');
+    data[mi].rollTimes.push('');
+    save();build();
+    showToast('➕ '+(data[mi].rolls.length)+' নং রুল যোগ হইছে');
+  };
+
+  div.querySelector('.removeRollBtn').onclick=async()=>{
+    if(data[mi].rolls.length<=1){
+      showToast('⚠️ একটা রুল তো থাকতেই হইবো');
+      return;
+    }
+    const lastNo=data[mi].rolls.length;
+    const lastVal=data[mi].rolls[lastNo-1];
+    if(lastVal!==''&&num(lastVal)>0){
+      const ok=await popup({
+        icon:'➖',
+        title:lastNo+' নং রুল কমাইবেন?',
+        msg:'এই রুলে '+lastVal+' কেজি লেখা আছে।\nকমাইলে ওই হিসাবটা মুইছা যাইবো।',
+        confirmText:'✅ Yes, কমান',
+        cancelText:'❌ No',
+        danger:true
+      });
+      if(!ok)return;
+    }
+    data[mi].rolls.pop();
+    data[mi].rollTimes.pop();
+    save();build();
+    showToast('➖ '+lastNo+' নং রুল কমছে');
+  };
+
+  div.querySelector('.editBtn').onclick=async()=>{
+    const no=await popup({
+      icon:'✏️',title:'মেশিনের নম্বর বদলান',
+      msg:'এখন আছে '+item.no+' নং। নতুন নম্বরটা লিখেন',
+      input:true,value:item.no,placeholder:'মেশিনের নম্বর',
+      confirmText:'✅ সেভ করুন',cancelText:'❌ ক্যানসেল'
+    });
+    if(no===null||no==='')return;
+    data[mi].no=no;save();build();showToast('✅ মেশিনের নম্বর বদলাইছে');
+  };
+  div.querySelector('.targetEdit').onclick=async()=>{
+    const v=await popup({
+      icon:'🎯',title:item.no+' নং মেশিনের টার্গেট',msg:'টার্গেট কত কেজি, লিখেন',
+      input:true,value:item.target,placeholder:'কেজি',
+      confirmText:'✅ সেভ করুন',cancelText:'❌ ক্যানসেল'
+    });
+    if(v===null)return;
+    data[mi].target=v;save();build();showToast('✅ টার্গেট সেভ হইছে');
+  };
+  div.querySelector('.yarnEdit').onclick=async()=>{
+    const r=await popup({
+      icon:'🧵',title:item.no+' নং মেশিনের সুতা',
+      msg:'সুতার কাউন্ট আর কালার লিখেন',
+      input:true,textInput:true,label1:'সুতার কাউন্ট',
+      value:item.yarnCount,placeholder:'যেমন 30s',
+      input2:true,textInput2:true,label2:'কালার',
+      value2:item.yarnColor,placeholder2:'যেমন লাল',
+      confirmText:'✅ সেভ করুন',cancelText:'❌ ক্যানসেল'
+    });
+    if(r===null)return;
+    data[mi].yarnCount=r.v1;data[mi].yarnColor=r.v2;
+    save();build();showToast('✅ সুতা সেভ হইছে');
+  };
+  div.querySelector('.counterEdit').onclick=async()=>{
+    const r=await popup({
+      icon:'🔢',title:item.no+' নং মেশিনের কাউন্টার',
+      msg:'কত কাউন্টারে কত কেজি হয়, সেট করেন',
+      input:true,label1:'কাউন্টার',value:item.counter,placeholder:'যেমন 500',
+      input2:true,label2:'কেজি',value2:item.counterKg,placeholder2:'যেমন 10',
+      confirmText:'✅ সেভ করুন',cancelText:'❌ ক্যানসেল'
+    });
+    if(r===null)return;
+    data[mi].counter=r.v1;data[mi].counterKg=r.v2;
+    save();build();showToast('✅ কাউন্টার সেভ হইছে');
+  };
+  div.querySelectorAll('.rollEdit').forEach(btn=>{
+    btn.onclick=async()=>{
+      const i=Number(btn.dataset.i);
+      const v=await popup({
+        icon:'🧶',title:(i+1)+' নং রুলের ওয়েট',
+        msg:item.no+' নং মেশিনের '+(i+1)+' নং রুল কত কেজি হইলো, লিখেন',
+        input:true,value:item.rolls[i],placeholder:'কেজি',
+        confirmText:'✅ সেভ করুন',cancelText:'❌ ক্যানসেল'
+      });
+      if(v===null)return;
+      data[mi].rolls[i]=v;
+      data[mi].rollTimes[i]=num(v)>0?timeText():'';
+      save();build();
+      showToast('✅ '+(i+1)+' নং রুল সেভ হইছে '+data[mi].rollTimes[i]);
+    };
+  });
+  div.querySelector('.delBtn').onclick=async()=>{
+    const ok=await popup({
+      icon:'🗑️',title:item.no+' নং মেশিন মুছবেন?',
+      msg:'এই মেশিনের সব হিসাব মুইছা যাইবো। পরে আর ফিরা পাইবেন না।',
+      confirmText:'✅ Yes, মুছুন',cancelText:'❌ No',danger:true
+    });
+    if(ok){
+      data.splice(mi,1);
+      selectedMachine=-1;
+      save();build();
+    }
+  };
+  app.appendChild(div);
+  update(mi);
+}
+
+function update(mi){
+  const item=data[mi];
+  const card=app.children[0];
+  if(!item||!card)return;
+  const total=item.rolls.reduce((sum,r)=>sum+num(r),0);
+  const target=num(item.target);
+  const remain=target-total;
+  const doneRolls=item.rolls.filter(r=>num(r)>0).length;
+  const percent=target>0?Math.min(100,Math.round(total/target*100)):0;
+  const counter=num(item.counter);
+  const counterKg=num(item.counterKg);
+  const counterPerKg=(counter>0&&counterKg>0)?counter/counterKg:0;
+  const avgRoll=doneRolls>0?total/doneRolls:0;
+
+  card.querySelector('.rollCount').textContent=
+    doneRolls+'/'+item.rolls.length+' রুল হইছে';
+  card.querySelector('.totalText').innerHTML=
+    'মোট হইছে: <b>'+fmt(total)+' কেজি</b> ('+percent+'%)';
+  card.querySelector('.bar').style.width=percent+'%';
+
+  let html='';
+  if(target<=0){
+    html='<p class="remain">আগে টার্গেট লিখেন</p>';
+  }else if(remain>0){
+    html='<p class="remain">আর লাগবে: '+fmt(remain)+' কেজি</p>';
+    if(avgRoll>0){
+      html+='<p class="rollRemain">আর রুল লাগবে: প্রায় '+
+        Math.ceil(remain/avgRoll)+'টা'+
+        ' <small>(গড়ে '+fmt(avgRoll)+' কেজি/রুল)</small></p>';
+    }
+    if(counterPerKg>0){
+      html+='<p class="counterRemain">আর কাউন্টার বাকি: '+Math.round(remain*counterPerKg)+'</p>';
+    }
+  }else if(remain===0){
+    html='<p class="remain doneText">🎉 টার্গেট শেষ!</p>';
+  }else{
+    html='<p class="remain doneText">🎉 টার্গেট শেষ, বেশি হইছে: '+fmt(-remain)+' কেজি</p>';
+  }
+  card.querySelector('.remainBox').innerHTML=html;
+}
+
+function buildReceipt(machines,dateStr,timeStr){
+  let html='<h3>Daily Production Report</h3>';
+  html+='<p class="rDate">'+esc(dateStr)+'<br>সময়: '+esc(timeStr)+'</p>';
+  let grandTotal=0;
+
+  machines.forEach(item=>{
+    fixMachine(item);
+    const total=item.rolls.reduce((sum,r)=>sum+num(r),0);
+    grandTotal+=total;
+
+    html+='<div class="rLine"></div>';
+    html+='<div class="rMachine">'+esc(item.no)+' নং মেশিন</div>';
+    item.rolls.forEach((r,i)=>{
+      html+='<div class="rRow"><span>'+(i+1)+' নং রুল'+
+        (item.rollTimes[i]?' 🕐 '+esc(item.rollTimes[i]):'')+
+        '</span><span>'+esc(r||0)+' কেজি</span></div>';
+    });
+    html+='<div class="rRow"><span>মোট হইছে</span><b>'+fmt(total)+' কেজি</b></div>';
+  });
+
+  html+='<div class="rLine"></div>';
+  html+='<div class="rRow rTotal"><span>মোট হইছে</span><span>'+fmt(grandTotal)+' কেজি</span></div>';
+  return html;
+}
+
+function makeImageBlob(machines,dateStr,timeStr){
+  const lines=[];
+  lines.push({t:'Daily Production Report',size:40,bold:true,center:true,color:'#2e1065'});
+  lines.push({t:dateStr+'  •  সময়: '+timeStr,size:28,center:true,color:'#666666'});
+  let grandTotal=0;
+
+  machines.forEach(item=>{
+    fixMachine(item);
+    const total=item.rolls.reduce((sum,r)=>sum+num(r),0);
+    grandTotal+=total;
+
+    lines.push({line:true});
+    lines.push({t:item.no+' নং মেশিন',size:36,bold:true,color:'#111111'});
+    item.rolls.forEach((r,i)=>{
+      lines.push({
+        left:(i+1)+' নং রুল'+(item.rollTimes[i]?'  '+item.rollTimes[i]:''),
+        right:(r||0)+' কেজি',size:30
+      });
+    });
+    lines.push({left:'মোট হইছে',right:fmt(total)+' কেজি',size:30,bold:true});
+  });
+
+  lines.push({line:true});
+  lines.push({left:'মোট হইছে',right:fmt(grandTotal)+' কেজি',size:34,bold:true});
+
+  const W=900,pad=56;
+  let H=pad*2;
+  lines.forEach(l=>{H+=l.line?34:(l.size+22);});
+
+  const canvas=document.createElement('canvas');
+  canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext('2d');
+
+  const bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#e0f2fe');
+  bg.addColorStop(.55,'#ede9fe');
+  bg.addColorStop(1,'#fce7f3');
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle='#ffffff';
+  ctx.shadowColor='rgba(60,20,120,.25)';
+  ctx.shadowBlur=30;ctx.shadowOffsetY=12;
+  const r=36,x=28,y=28,w=W-56,h=H-56;
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();ctx.fill();
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+
+  let cy=pad+10;
+  lines.forEach(l=>{
+    if(l.line){
+      cy+=16;
+      ctx.strokeStyle='#bbbbbb';ctx.lineWidth=3;
+      ctx.setLineDash([12,10]);
+      ctx.beginPath();ctx.moveTo(pad,cy);ctx.lineTo(W-pad,cy);ctx.stroke();
+      ctx.setLineDash([]);
+      cy+=18;
+      return;
+    }
+    cy+=l.size;
+    ctx.font=(l.bold?'bold ':'')+l.size+'px sans-serif';
+    ctx.fillStyle=l.color||'#222222';
+    if(l.center){
+      ctx.textAlign='center';ctx.fillText(l.t,W/2,cy);
+    }else if(l.left!==undefined){
+      ctx.textAlign='left';ctx.fillText(l.left,pad,cy);
+      ctx.textAlign='right';ctx.fillText(l.right,W-pad,cy);
+    }else{
+      ctx.textAlign='left';ctx.fillText(l.t,pad,cy);
+    }
+    cy+=22;
+  });
+
+  return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+}
+
+function downloadBlob(blob,fileName){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=fileName;
+  document.body.appendChild(a);
+  a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function shareImage(machines,dateStr,timeStr){
+  try{
+    const blob=await makeImageBlob(machines,dateStr,timeStr);
+    if(!blob)throw new Error('no blob');
+    const now=new Date();
+    const fileName='knitting-'+now.getFullYear()+'-'+
+      String(now.getMonth()+1).padStart(2,'0')+'-'+
+      String(now.getDate()).padStart(2,'0')+'-'+
+      String(now.getHours()).padStart(2,'0')+
+      String(now.getMinutes()).padStart(2,'0')+'.png';
+    const file=new File([blob],fileName,{type:'image/png'});
+
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({
+        files:[file],title:'Daily Production Report',
+        text:'Daily Production Report '+dateStr
+      });
+      showToast('📸 ছবি শেয়ার হইছে');
+      return;
+    }
+
+    const yes=await popup({
+      icon:'📸',
+      title:'Do you want to download?',
+      msg:'ছবিটা ডাউনলোড করবেন?\n'+fileName,
+      confirmText:'✅ Yes',
+      cancelText:'❌ No'
+    });
+    if(!yes)return;
+    downloadBlob(blob,fileName);
+    showToast('📸 ছবি ডাউনলোড হইছে');
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    showToast('⚠️ ছবি হয় নাই');
+  }
+}
+
+document.getElementById('printBtn').onclick=()=>{
+  save();saveHistory();
+  const dateStr=dateText();
+  const timeStr=timeText();
+  document.getElementById('receipt').innerHTML=buildReceipt(data,dateStr,timeStr);
+
+  const overlay=document.getElementById('printOverlay');
+  overlay.classList.add('show');
+  function close(){overlay.classList.remove('show');}
+  document.getElementById('printCancel').onclick=close;
+  overlay.onclick=e=>{if(e.target===overlay)close();};
+  document.getElementById('printPhoto').onclick=()=>{
+    shareImage(data,dateStr,timeStr);
+  };
+  document.getElementById('printConfirm').onclick=()=>{
+    history.unshift({
+      date:dateStr,time:timeStr,ts:Date.now(),
+      machines:JSON.parse(JSON.stringify(data))
+    });
+    saveHistory();close();
+    showToast('🖨️ হিসাব জমা হইছে');
+  };
+};
+
+function historyTotal(h){
+  return h.machines.reduce((sum,m)=>
+    sum+m.rolls.reduce((s,r)=>s+num(r),0),0);
+}
+function historyTime(h){
+  if(h.ts)return h.ts;
+  const parts=String(h.date).match(/(\d+)\/(\d+)\/(\d+)/);
+  if(!parts)return 0;
+  return new Date(Number(parts[3]),Number(parts[2])-1,Number(parts[1])).getTime();
+}
+function sameDay(ts,date){
+  if(!ts)return false;
+  const d=new Date(ts);
+  return d.getFullYear()===date.getFullYear()&&
+    d.getMonth()===date.getMonth()&&
+    d.getDate()===date.getDate();
+}
+
+function renderSummaryAndGraph(){
+  const now=Date.now();
+  const weekAgo=now-7*24*60*60*1000;
+  const monthAgo=now-30*24*60*60*1000;
+  let week=0,month=0;
+  history.forEach(h=>{
+    const t=historyTime(h);
+    if(t>=weekAgo)week+=historyTotal(h);
+    if(t>=monthAgo)month+=historyTotal(h);
+  });
+  document.getElementById('weekTotal').textContent=fmt(week)+' কেজি';
+  document.getElementById('monthTotal').textContent=fmt(month)+' কেজি';
+
+  const graph=document.getElementById('graph');
+  graph.innerHTML='';
+  const dayTotals=[];
+  for(let i=6;i>=0;i--){
+    const date=new Date();
+    date.setDate(date.getDate()-i);
+    let total=0;
+    history.forEach(h=>{
+      if(sameDay(historyTime(h),date))total+=historyTotal(h);
+    });
+    dayTotals.push({date:date,total:total});
+  }
+  const max=Math.max.apply(null,dayTotals.map(d=>d.total).concat([1]));
+  dayTotals.forEach(d=>{
+    const col=document.createElement('div');
+    col.className='gCol';
+    const height=Math.max(5,Math.round(d.total/max*82));
+    col.innerHTML=
+      '<div class="gVal">'+(d.total?fmt(d.total):'')+'</div>'+
+      '<div class="gBar" style="height:'+height+'px"></div>'+
+      '<div class="gDay">'+d.date.getDate()+'/'+(d.date.getMonth()+1)+'</div>';
+    graph.appendChild(col);
+  });
+}
+
+function renderHistoryList(){
+  const list=document.getElementById('historyList');
+  const receipt=document.getElementById('historyReceipt');
+  list.style.display='block';
+  receipt.style.display='none';
+  document.getElementById('historyTop').style.display='block';
+  document.getElementById('historyBack').style.display='none';
+  document.getElementById('historyPhoto').style.display='none';
+  document.getElementById('backupBtn').style.display='block';
+  document.getElementById('restoreBtn').style.display='block';
+  renderSummaryAndGraph();
+
+  const searchValue=document.getElementById('searchDate').value;
+  let searchDate=null;
+  if(searchValue){
+    const p=searchValue.split('-');
+    searchDate=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
+  }
+
+  const items=history
+    .map((h,i)=>({h:h,i:i}))
+    .filter(x=>!searchDate||sameDay(historyTime(x.h),searchDate));
+
+  if(items.length===0){
+    list.innerHTML='<div id="historyEmpty">📂<br>'+
+      (searchDate?'এই তারিখে কোনো হিসাব নাই':'কোনো হিসাব নাই')+
+      '</div>';
+    return;
+  }
+
+  list.innerHTML='';
+  items.forEach(x=>{
+    const h=x.h,i=x.i;
+    const total=historyTotal(h);
+    const btn=document.createElement('button');
+    btn.className='historyItem';
+    btn.innerHTML=
+      '<span class="hIcon">🧾</span>'+
+      '<span class="hText"><b>'+esc(h.date)+'</b>'+
+      '<span>সময়: '+esc(h.time)+' • মোট হইছে: '+fmt(total)+' কেজি</span></span>'+
+      '<span class="hDel">🗑️</span>';
+
+    btn.onclick=()=>{
+      list.style.display='none';
+      document.getElementById('historyTop').style.display='none';
+      receipt.style.display='block';
+      receipt.innerHTML=buildReceipt(h.machines,h.date,h.time);
+      document.getElementById('historyBack').style.display='block';
+      document.getElementById('backupBtn').style.display='none';
+      document.getElementById('restoreBtn').style.display='none';
+      const photoBtn=document.getElementById('historyPhoto');
+      photoBtn.style.display='block';
+      photoBtn.onclick=()=>shareImage(h.machines,h.date,h.time);
+    };
+
+    btn.querySelector('.hDel').onclick=async(e)=>{
+      e.stopPropagation();
+      const ok=await popup({
+        icon:'🗑️',title:'এই হিসাবটা মুছবেন?',
+        msg:h.date+', '+h.time+'\nমুছলে আর ফিরা পাইবেন না।',
+        confirmText:'✅ Yes, মুছুন',cancelText:'❌ No',danger:true
+      });
+      if(ok){
+        history.splice(i,1);saveHistory();renderHistoryList();
+        showToast('🗑️ হিসাব মুছা হইছে');
+      }
+    };
+    list.appendChild(btn);
+  });
+}
+
+document.getElementById('historyBtn').onclick=()=>{
+  renderHistoryList();
+  document.getElementById('historyOverlay').classList.add('show');
+};
+document.getElementById('historyClose').onclick=()=>{
+  document.getElementById('historyOverlay').classList.remove('show');
+};
+document.getElementById('historyBack').onclick=renderHistoryList;
+document.getElementById('historyOverlay').onclick=e=>{
+  if(e.target.id==='historyOverlay')e.target.classList.remove('show');
+};
+document.getElementById('searchDate').onchange=renderHistoryList;
+document.getElementById('clearSearch').onclick=()=>{
+  document.getElementById('searchDate').value='';
+  renderHistoryList();
+};
+
+document.getElementById('backupBtn').onclick=()=>{
+  save();saveHistory();
+  const backup={
+    app:'knitting',
+    savedAt:new Date().toISOString(),
+    data:data,
+    history:history
+  };
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const now=new Date();
+  const fileName='knitting-backup-'+now.getFullYear()+'-'+
+    String(now.getMonth()+1).padStart(2,'0')+'-'+
+    String(now.getDate()).padStart(2,'0')+'.json';
+  downloadBlob(blob,fileName);
+  showToast('⬇️ ব্যাকআপ ডাউনলোড হইছে');
+};
+
+document.getElementById('restoreBtn').onclick=()=>{
+  document.getElementById('restoreFile').click();
+};
+document.getElementById('restoreFile').onchange=async(e)=>{
+  const file=e.target.files[0];
+  e.target.value='';
+  if(!file)return;
+  try{
+    const text=await file.text();
+    const backup=JSON.parse(text);
+    if(!Array.isArray(backup.data)||!Array.isArray(backup.history))throw new Error('bad file');
+    const ok=await popup({
+      icon:'⬆️',title:'ব্যাকআপ ফিরা আনবেন?',
+      msg:'এখনকার হিসাব বদলাইয়া ব্যাকআপের হিসাব বসবো।',
+      confirmText:'✅ Yes, আনুন',cancelText:'❌ No',danger:true
+    });
+    if(!ok)return;
+    data=backup.data.map(fixMachine);
+    history=backup.history.filter(h=>h&&Array.isArray(h.machines));
+    history.forEach(h=>h.machines=h.machines.map(fixMachine));
+    selectedMachine=-1;
+    save();saveHistory();build();renderHistoryList();
+    showToast('⬆️ ব্যাকআপ ফিরা আসছে');
+  }catch(err){
+    showToast('⚠️ এই ফাইলটা ঠিক নাই');
+  }
+};
+
+document.getElementById('addMachine').onclick=async()=>{
+  const no=await popup({
+    icon:'➕',title:'নতুন মেশিন যোগ করুন',msg:'নতুন মেশিনের নম্বরটা লিখেন',
+    input:true,placeholder:'মেশিনের নম্বর',
+    confirmText:'✅ যোগ করুন',cancelText:'❌ ক্যানসেল'
+  });
+  if(no===null||no==='')return;
+  data.push(newMachine(no));
+  selectedMachine=data.length-1;
+  save();build();
+};
+
+document.getElementById('reset').onclick=async()=>{
+  const ok=await popup({
+    icon:'🔄',title:'নতুন দিন শুরু করবেন?',
+    msg:'সব মেশিনের টার্গেট, রুল আর কাউন্টার মুইছা যাইবো। সুতা আর পুরানো হিসাব থাইকা যাইবো।',
+    confirmText:'✅ Yes, শুরু করুন',cancelText:'❌ No',danger:true
+  });
+  if(ok){
+    const grandTotal=data.reduce((sum,m)=>
+      sum+m.rolls.reduce((s,r)=>s+num(r),0),0);
+    if(grandTotal>0){
+      const snapshot=JSON.stringify(data);
+      const last=history[0];
+      if(!last||JSON.stringify(last.machines)!==snapshot){
+        history.unshift({
+          date:dateText(),time:timeText(),ts:Date.now(),
+          machines:JSON.parse(snapshot)
+        });
+        saveHistory();
+      }
+    }
+    data=data.map(item=>{
+      const m=newMachine(item.no);
+      m.yarnCount=item.yarnCount;
+      m.yarnColor=item.yarnColor;
+      return m;
+    });
+    selectedMachine=-1;
+    save();build();
+    showToast('🔄 নতুন দিন শুরু হইছে');
+  }
+};
+
+/* সকাল ৮:০০ আর রাত ৮:০০, দুইবারই অটো জমা */
+async function autoDownload(slot){
+  try{
+    save();saveHistory();
+    const blob=await makeImageBlob(data,dateText(),timeText());
+    if(!blob)return;
+    const now=new Date();
+    const fileName='knitting-'+now.getFullYear()+'-'+
+      String(now.getMonth()+1).padStart(2,'0')+'-'+
+      String(now.getDate()).padStart(2,'0')+'-'+slot+'.png';
+    downloadBlob(blob,fileName);
+
+    const autoKey=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate()+'-'+slot;
+    if(!history.some(h=>h.autoKey===autoKey)){
+      history.unshift({
+        date:dateText(),
+        time:timeText(),
+        ts:Date.now(),
+        autoKey:autoKey,
+        machines:JSON.parse(JSON.stringify(data))
+      });
+      saveHistory();
+    }
+    showToast('⏰ ৮টার হিসাব জমা হইছে');
+  }catch(e){
+    showToast('⚠️ অটো জমা হয় নাই');
+  }
+}
+
+function checkAutoSubmit(){
+  if(!autoDownloadOn)return;
+  const now=new Date();
+  const h=now.getHours();
+  if(h<8)return;
+  const slot=h>=20?'8-00pm':'8-00am';
+  const key=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate()+'-'+slot;
+  const grandTotal=data.reduce((sum,m)=>
+    sum+m.rolls.reduce((s,r)=>s+num(r),0),0);
+  if(grandTotal<=0)return;
+  try{
+    if(localStorage.getItem('lastAutoSubmit')===key)return;
+    localStorage.setItem('lastAutoSubmit',key);
+  }catch(e){}
+  autoDownload(slot);
+}
+setInterval(checkAutoSubmit,20000);
+setTimeout(checkAutoSubmit,3000);
+
+/* অটো জমা অন/অফ সুইচ আর কাউন্টডাউন */
+let autoDownloadOn=true;
+try{autoDownloadOn=localStorage.getItem('autoDownloadOn')!=='off';}catch(e){}
+function renderAutoToggle(){
+  const btn=document.getElementById('autoToggle');
+  btn.classList.toggle('off',!autoDownloadOn);
+  document.getElementById('autoToggleText').textContent=autoDownloadOn?'ON':'OFF';
+  document.getElementById('autoTimer').style.display=autoDownloadOn?'inline-block':'none';
+}
+document.getElementById('autoToggle').onclick=()=>{
+  autoDownloadOn=!autoDownloadOn;
+  try{localStorage.setItem('autoDownloadOn',autoDownloadOn?'on':'off');}catch(e){}
+  renderAutoToggle();
+  updateAutoTimer();
+  showToast(autoDownloadOn?'⏰ অটো জমা অন হইছে':'⏸️ অটো জমা অফ হইছে');
+};
+renderAutoToggle();
+
+function updateAutoTimer(){
+  document.getElementById('date').textContent=dateText();
+  if(!autoDownloadOn)return;
+  const now=new Date();
+  const targets=[
+    {time:new Date(now.getFullYear(),now.getMonth(),now.getDate(),8,0,0),label:'সকাল ৮:০০'},
+    {time:new Date(now.getFullYear(),now.getMonth(),now.getDate(),20,0,0),label:'রাত ৮:০০'},
+    {time:new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,8,0,0),label:'কাল সকাল ৮:০০'}
+  ];
+  const next=targets.find(t=>t.time>now);
+  let diff=Math.floor((next.time-now)/1000);
+  const h=Math.floor(diff/3600);
+  diff=diff%3600;
+  const m=Math.floor(diff/60);
+  const s=diff%60;
+  document.getElementById('autoTimer').textContent=
+    '⏰ '+next.label+', আর বাকি '+
+    h+' ঘণ্টা '+m+' মিনিট '+s+' সেকেন্ড';
+}
+updateAutoTimer();
+setInterval(updateAutoTimer,1000);
+
+/* মূল হিসাব হারাইলে IndexedDB থেইকা ফিরা আনা */
+(async()=>{
+  let changed=false;
+  try{
+    if(!localStorage.getItem('knitting3')){
+      const pack=await idbLoad('knitting3');
+      if(pack){
+        const restored=JSON.parse(JSON.parse(pack).text);
+        if(Array.isArray(restored)&&restored.length){
+          data=restored.map(fixMachine);changed=true;
+        }
+      }
+    }
+    if(!localStorage.getItem('knittingHistory')){
+      const pack=await idbLoad('knittingHistory');
+      if(pack){
+        const restored=JSON.parse(JSON.parse(pack).text);
+        if(Array.isArray(restored)&&restored.length){
+          history=restored.filter(h=>h&&Array.isArray(h.machines));
+          history.forEach(h=>h.machines=h.machines.map(fixMachine));
+          changed=true;
+        }
+      }
+    }
+  }catch(e){}
+  if(changed){
+    selectedMachine=-1;
+    save();saveHistory();build();
+    showToast('🛡️ সুপার সেভ থেইকা হিসাব ফিরা আসছে');
+  }
+})();
+
+/* সবসময় অটো সুপার সেভ */
+setInterval(()=>{save();saveHistory();},5000);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){save();saveHistory();}
+});
+window.addEventListener('pagehide',()=>{save();saveHistory();});
+window.addEventListener('beforeunload',()=>{save();saveHistory();});
+
+/* প্রিমিয়াম বাটন সাউন্ড */
+let audioCtx=null;
+function getAudio(){
+  if(!audioCtx){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return null;
+    audioCtx=new AC();
+  }
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq,delay,dur,type,vol){
+  const ctx=getAudio();
+  if(!ctx)return;
+  const t=ctx.currentTime+delay;
+  const osc=ctx.createOscillator();
+  const gain=ctx.createGain();
+  osc.type=type||'sine';
+  osc.frequency.setValueAtTime(freq,t);
+  gain.gain.setValueAtTime(0.0001,t);
+  gain.gain.exponentialRampToValueAtTime(vol||0.12,t+0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t+dur+0.05);
+}
+function sweep(from,to,delay,dur,vol){
+  const ctx=getAudio();
+  if(!ctx)return;
+  const t=ctx.currentTime+delay;
+  const osc=ctx.createOscillator();
+  const gain=ctx.createGain();
+  osc.type='sine';
+  osc.frequency.setValueAtTime(from,t);
+  osc.frequency.exponentialRampToValueAtTime(to,t+dur);
+  gain.gain.setValueAtTime(0.0001,t);
+  gain.gain.exponentialRampToValueAtTime(vol||0.08,t+0.03);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t+dur+0.05);
+}
+function playSound(kind){
+  try{
+    if(kind==='ball'){
+      tone(880,0,0.28,'sine',0.10);
+      tone(1320,0.02,0.22,'sine',0.05);
+    }else if(kind==='rollAdd'){
+      tone(660,0,0.16,'triangle',0.11);
+      tone(880,0.07,0.16,'triangle',0.11);
+      tone(1174,0.14,0.24,'triangle',0.11);
+    }else if(kind==='rollRemove'){
+      tone(880,0,0.16,'triangle',0.10);
+      tone(660,0.07,0.16,'triangle',0.10);
+      tone(494,0.14,0.24,'triangle',0.10);
+    }else if(kind==='rollEdit'){
+      sweep(520,920,0,0.12,0.09);
+    }else if(kind==='edit'){
+      tone(1046,0,0.10,'sine',0.07);
+    }else if(kind==='delete'){
+      tone(196,0,0.28,'sine',0.16);
+      tone(147,0.05,0.32,'sine',0.12);
+    }else if(kind==='save'){
+      tone(784,0,0.22,'sine',0.10);
+      tone(988,0.09,0.22,'sine',0.10);
+      tone(1318,0.18,0.34,'sine',0.10);
+    }else if(kind==='history'){
+      sweep(420,980,0,0.22,0.05);
+    }else if(kind==='photo'){
+      tone(1568,0,0.06,'square',0.035);
+      tone(2093,0.07,0.09,'square',0.03);
+    }else if(kind==='yes'){
+      tone(880,0,0.18,'sine',0.10);
+      tone(1174,0.08,0.26,'sine',0.10);
+    }else if(kind==='no'){
+      tone(440,0,0.18,'sine',0.09);
+      tone(349,0.08,0.26,'sine',0.09);
+    }else if(kind==='on'){
+      sweep(620,1240,0,0.18,0.09);
+    }else if(kind==='off'){
+      sweep(1240,620,0,0.18,0.09);
+    }else if(kind==='big'){
+      tone(740,0,0.20,'triangle',0.10);
+      tone(1108,0.06,0.24,'triangle',0.07);
+    }
+    if(navigator.vibrate)navigator.vibrate(8);
+  }catch(e){}
+}
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const hit=s=>t.closest&&t.closest(s);
+  if(hit('#autoToggle')){
+    playSound(document.getElementById('autoToggle').classList.contains('off')?'off':'on');
+  }
+  else if(hit('#saveBtn'))playSound('save');
+  else if(hit('.machineBall'))playSound('ball');
+  else if(hit('.addRollBtn'))playSound('rollAdd');
+  else if(hit('.removeRollBtn'))playSound('rollRemove');
+  else if(hit('.rollEdit'))playSound('rollEdit');
+  else if(hit('.delBtn')||hit('.hDel'))playSound('delete');
+  else if(hit('#btnConfirm'))playSound('yes');
+  else if(hit('#btnCancel'))playSound('no');
+  else if(hit('#historyBtn')||hit('.historyItem')||hit('#historyBack')||hit('#historyClose'))playSound('history');
+  else if(hit('#printBtn')||hit('.photoBtn')||hit('.confirmBtn'))playSound('photo');
+  else if(hit('#reset'))playSound('delete');
+  else if(hit('#addMachine')||hit('.backupBtn')||hit('.restoreBtn')||hit('#clearSearch'))playSound('big');
+  else if(hit('.editBtn')||hit('.smallEdit'))playSound('edit');
+});
+
+build();
+save();
+saveHistory();
+</script>
+</body>
+</html>
